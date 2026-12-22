@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Barcelona · Housing atlas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5ee;
+      color: #172e32;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      --muted: #51686c;
+      --teal: #02665e;
+      --line: #d5dcd5;
+    }
+    main {
+      max-width: 1230px;
+      margin: auto;
+      padding: 24px 4% 55px;
+    }
+    header,
+    .flex,
+    .controls,
+    nav {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(31px, 4.2vw, 55px)/1.1 Georgia,
+        serif;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 32px;
+    }
+    h3 {
+      font-weight: 600;
+      font-size: 17px;
+    }
+    small,
+    .small,
+    footer,
+    details {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-weight: 750;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      max-width: 100%;
+      accent-color: var(--teal);
+    }
+    select,
+    button,
+    input:not([type="range"]) {
+      background: white;
+      border: 1px solid #becdc6;
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus,
+    select:focus,
+    input:focus {
+      outline: 2px solid #269188;
+    }
+    button.active {
+      background: #123d3e;
+      color: white;
+      border-color: #123d3e;
+    }
+    nav {
+      gap: 4px;
+    }
+    nav button {
+      background: transparent;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    header {
+      margin-bottom: 22px;
+    }
+    .controls {
+      margin: 14px 0 16px;
+      justify-content: flex-start;
+    }
+    .controls label {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .controls label select {
+      font-size: 15px;
+      font-weight: 500;
+      color: #172e32;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.24fr 1fr;
+      gap: 16px;
+    }
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 20px;
+      min-width: 0;
+    }
+    .map {
+      background: #e8f1ef;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      min-height: 510px;
+    }
+    #map {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      touch-action: manipulation;
+    }
+    #map path {
+      stroke: white;
+      stroke-width: 1.2;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+    }
+    #map path:hover,
+    #map path.chosen {
+      stroke: #162e35;
+      stroke-width: 2.4;
+    }
+    #map path.chosen {
+      stroke: #e65623;
+      stroke-width: 3;
+    }
+    #zoom {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      display: grid;
+      gap: 5px;
+    }
+    #zoom button {
+      font-weight: 700;
+      width: 38px;
+      padding: 6px;
+    }
+    #hover {
+      position: absolute;
+      top: 15px;
+      right: 13px;
+      padding: 6px 10px;
+      background: #ffffffec;
+      max-width: 72%;
+      font-size: 13px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    #legend {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: #fffffff5;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-width: 64%;
+    }
+    #legend i {
+      width: 15px;
+      height: 11px;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    #legend div {
+      white-space: nowrap;
+    }
+    #caption {
+      padding: 10px 0;
+      color: var(--muted);
+      font-size: 13px;
+      min-height: 43px;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 18px 0 14px;
+      gap: 11px;
+    }
+    #stats div {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+    #stats b {
+      font-size: 19px;
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+    #stats small {
+      font-size: 12px;
+    }
+    #focus {
+      margin-top: 14px;
+      color: var(--teal);
+      font-weight: 650;
+    }
+    #chart {
+      display: block;
+      width: 100%;
+    }
+    #detail {
+      min-height: 1.5em;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    #compare {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      font-size: 12px;
+    }
+    #compare span:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-right: 4px;
+    }
+    #tablebox,
+    .section {
+      margin-top: 18px;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 490px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font: 14px/1.5 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 10px 9px;
+      border-bottom: 1px solid #e3e7e2;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      font-size: 12px;
+      background: #f2f5f0;
+      color: #3b5c5b;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    td button,
+    th button {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--teal);
+      font-weight: 600;
+    }
+    tr.selected,
+    tr:hover {
+      background: #eff8f5;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+    details {
+      margin-top: 12px;
+    }
+    summary {
+      font-weight: 650;
+    }
+    details p,
+    footer p {
+      margin: 9px 0;
+    }
+    a {
+      color: var(--teal);
+    }
+    footer {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    #analysis p {
+      margin: 10px 0;
+      max-width: 86ch;
+    }
+    #results {
+      margin: 14px 0;
+    }
+    #mapnote {
+      position: absolute;
+      bottom: 14px;
+      left: 15px;
+      max-width: 33%;
+      color: #466860;
+      font-size: 11px;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      #map {
+        height: 440px;
+        min-height: 0;
+      }
+      .map {
+        min-height: 420px;
+      }
+      .controls label {
+        flex-grow: 1;
+      }
+      .controls input {
+        max-width: 100%;
+      }
+      #legend {
+        padding: 8px;
+      }
+      main {
+        padding: 18px 3%;
+      }
+      .box:not(.map) {
+        padding: 15px;
+      }
+    }
+    @media (max-width: 480px) {
+      #map {
+        height: 370px;
+      }
+      .map {
+        min-height: 370px;
+      }
+      #legend {
+        font-size: 10px;
+        bottom: 8px;
+        right: 8px;
+      }
+      #hover {
+        font-size: 11px;
+        top: 9px;
+        right: 8px;
+      }
+      #zoom {
+        top: 9px;
+        left: 8px;
+      }
+      #stats b {
+        font-size: 16px;
+      }
+      #stats small {
+        font-size: 11px;
+      }
+      #stats {
+        gap: 6px;
+      }
+      .controls {
+        gap: 9px;
+      }
+      .controls select {
+        width: 100%;
+      }
+      h2 {
+        font-size: 28px;
+      }
+      #mapnote {
+        font-size: 10px;
+      }
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 15px;
+      margin: 15px 0;
+    }
+    .facts b {
+      display: block;
+      font-size: 19px;
+      color: var(--teal);
+    }
+    #context,
+    .watchCard {
+      margin: 16px 0;
+    }
+    #watchForm label {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #watchForm input,
+    #watchForm select {
+      min-width: 0;
+      width: 100%;
+    }
+    #watchForm {
+      align-items: end;
+    }
+    .watchCard summary {
+      font-weight: 600;
+    }
+    .watchCard li {
+      margin: 8px 0;
+    }
+    .watchCard a {
+      overflow-wrap: anywhere;
+    }
+    #saveState,
+    #watchMessage {
+      color: var(--teal);
+    }
+    @media (max-width: 480px) {
+      nav button {
+        font-size: 13px;
+        padding: 8px 7px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">Barcelona &nbsp; / &nbsp; Second-hand homes</div>
+        <h1>Housing atlas</h1>
+      </div>
+      <nav>
+        <button id="explore" class="active">Explore 73 barris</button><button id="history">Backtests</button
+        ><button id="watch">Watchlist</button>
+      </nav>
+    </header>
+    <section id="explorer">
+      <div class="controls">
+        <label>Map layer<select id="layer"></select></label>
+        <label>Period ending<select id="period"></select></label>
+        <label style="flex: 1; min-width: 145px"
+          >Move through time<input id="time" type="range" min="0"
+        /></label>
+        <label>Neighbourhood<select style="max-width: 245px" id="area"></select></label>
+      </div>
+      <div class="grid">
+        <div class="box map">
+          <svg
+            id="map"
+            role="img"
+            aria-label="Barcelona neighbourhoods. Select a neighbourhood on the map or in the dropdown above."
+          ></svg>
+          <div id="zoom">
+            <button title="Zoom in on selection" id="plus">+</button
+            ><button title="Zoom out" id="minus">−</button><button title="Reset map" id="reset">↺</button>
+          </div>
+          <div id="hover"></div>
+          <div id="legend"></div>
+          <div id="mapnote">North up · Select a barri to inspect it. Zoom centres on the selection.</div>
+        </div>
+        <div class="box">
+          <div id="district" class="eyebrow"></div>
+          <h2 id="name"></h2>
+          <div id="focus"></div>
+          <div id="stats"></div>
+          <div class="flex">
+            <h3>Price trends</h3>
+            <select id="basis" aria-label="Trend type">
+              <option value="index">Indexed to 100</option>
+              <option value="nominal">Nominal €/m²</option>
+              <option value="real">2025 €/m²</option>
+            </select>
+          </div>
+          <svg
+            id="chart"
+            viewBox="0 0 440 174"
+            role="img"
+            aria-label="Price trend compared with Barcelona"
+          ></svg>
+          <div id="compare"></div>
+          <p id="detail" class="small"></p>
+        </div>
+      </div>
+      <p id="caption"></p>
+      <section class="box" id="context">
+        <div class="flex">
+          <h3 id="contextTitle"></h3>
+          <button id="mapContext">Map adjusted gaps</button>
+        </div>
+        <div id="contextGaps" class="facts"></div>
+        <p id="validation"></p>
+        <div class="facts" id="attributes"></div>
+        <p class="small" id="vintage"></p>
+      </section>
+      <section class="box" id="tablebox">
+        <div class="flex">
+          <h3>Compare neighbourhoods</h3>
+          <button id="csv">Export this view ↓</button>
+        </div>
+        <div class="controls">
+          <input id="search" placeholder="Search by name" aria-label="Search by name" />
+          <select id="zone" aria-label="District"></select
+          ><label
+            >Minimum yearly sales<input
+              type="number"
+              value="0"
+              min="0"
+              max="2000"
+              style="width: 95px"
+              id="minimum" /></label
+          ><small id="count"></small>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="head"></thead>
+            <tbody id="list"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="box">
+        <summary>Reading the figures and the model</summary>
+        <p>
+          Sales cover registered second-hand transactions. Prices use built area. Trailing years weight
+          quarter means by sales and require all positive-volume quarters to have a price. Changes compare
+          consecutive trailing years. A dash indicates missing or suppressed data. The city total includes
+          sales that could not be geolocated.
+        </p>
+        <p>
+          The chart compares trailing-year prices through the selected period. Indexed lines start at the
+          first shared point. Catalonia uses INE’s quality-adjusted second-hand IPV, averaged over four
+          quarters. City and barri means can change when different homes sell. Real prices use national CPI
+          with 2025 as base.
+        </p>
+        <p>
+          The peer model estimates log price per m² from log contract rent per m², log average size and
+          district. Each estimate excludes the area being scored. District coefficients are shrunk towards
+          zero. Negative gaps indicate cheaper areas than those peers. A discount may persist. Missing
+          condition, amenities, ownership mix and rent regulation can all affect this comparison.
+        </p>
+        <p>
+          The adjusted gap adds income, employment, population change, district completions and four housing
+          and location measures. Small 2018 samples below 30 are suppressed. Annual data are aligned with
+          assumed lags and can include revisions. The adjusted model is descriptive from 2024 and excluded
+          from the return backtests. Validation holds out one neighbourhood at a time in the same quarter.
+          It measures errors in area means. Individual homes can differ substantially.
+        </p>
+        <p>
+          Contract rents end in 2026 Q2. Annual asking prices end in 2025 and use that calendar year's sold
+          comparison. Grouped asking-price areas are excluded. Housing stock uses residential cadastral tax
+          records from 2018. Low sales counts warrant caution. Backtests use a separate assumed delay.
+        </p>
+      </details>
+    </section>
+    <section id="analysis" hidden>
+      <div class="box">
+        <h2>Which screens held up?</h2>
+        <p>
+          At each year-end, select the top fifth of eligible neighbourhoods for each rule. Wait for
+          publication, then compare the next full year of prices with a full year three or five years later.
+        </p>
+        <div class="controls">
+          <label
+            >Holding period<select id="years">
+              <option value="3">3 years</option>
+              <option value="5">5 years</option>
+            </select></label
+          >
+          <label
+            >Assumed reporting delay<select id="delay">
+              <option value="1">1 quarter</option>
+              <option selected value="2">2 quarters</option>
+              <option value="4">4 quarters</option>
+            </select></label
+          >
+          <label>Purchase costs (%)<input type="number" min="0" max="50" value="0" id="buy" /></label
+          ><label>Sale costs (%)<input type="number" min="0" max="50" value="0" id="sell" /></label>
+        </div>
+        <div id="results"></div>
+        <div class="scroll"><table id="summary"></table></div>
+        <p class="small">
+          Cumulative price changes after selected cost assumptions. No rent, financing, tax benefits or
+          maintenance. Annual selections overlap, so observations are dependent. Changes in the mix of
+          properties sold can mimic appreciation. These are historical screens, not predicted returns.
+        </p>
+      </div>
+      <div class="box section">
+        <h3>Inspect each selection</h3>
+        <div class="controls"><select id="strategy" aria-label="Screen"></select></div>
+        <div class="scroll"><table id="yearsTable"></table></div>
+        <div id="chosen" class="small"></div>
+        <details>
+          <summary>Eligibility and limits</summary>
+          <p>
+            All six rules use the same universe with at least 30 annual sales, complete signals and at least
+            two eligible bordering areas with prices. Each selection is equally weighted. Missing outcomes
+            are excluded and counts are shown. Barcelona uses the official city series. All eligible uses
+            equal weights across qualifying barris. A win means strictly higher appreciation than the city.
+          </p>
+          <p>
+            The screen uses revised historical tables, today's boundaries and an assumed delay. This is a
+            retrospective simulation. The top fifth is rounded down. Low price, below peers and below
+            neighbours favour the smallest values. The other rules favour the largest. Results are
+            descriptive and share exposure to the same housing cycle.
+          </p>
+        </details>
+      </div>
+    </section>
+    <section id="tracking" hidden>
+      <section class="box">
+        <div class="flex">
+          <h2>Listing history</h2>
+          <button id="exportLog">Export JSON ↓</button>
+        </div>
+        <p>
+          Record the same advert over time, including unchanged prices. Each URL has its own history. Check
+          different adverts for the same flat manually.
+        </p>
+        <form class="controls" id="watchForm">
+          <label style="flex: 1 1 270px"
+            >Listing URL<input type="url" required id="ad" placeholder="https://…"
+          /></label>
+          <label>Neighbourhood<select id="barri"></select></label>
+          <label>Observed on<input type="date" required id="seenOn" /></label>
+          <label
+            >Status<select id="status">
+              <option value="seen">Advertised</option>
+              <option value="indexed">Indexed result</option>
+              <option value="missing">Unavailable</option>
+              <option value="withdrawn">Withdrawal confirmed</option>
+              <option value="sold">Sale confirmed</option>
+            </select></label
+          >
+          <label
+            >Asking price (€)<input
+              id="askPrice"
+              type="number"
+              step="1"
+              min="1"
+              required
+              style="width: 145px"
+          /></label>
+          <label>Area (m²)<input id="sqm" type="number" step="any" min="0.1" style="width: 100px" /></label>
+          <label
+            >Area basis<select id="surface">
+              <option value="unknown">Unspecified</option>
+              <option value="built">Built</option>
+              <option value="usable">Usable</option>
+            </select></label
+          >
+          <button class="active">Save observation</button><button type="reset">Clear form</button>
+        </form>
+        <div class="flex">
+          <label>Merge JSON <input type="file" id="importLog" accept=".json,application/json" /></label
+          ><small id="saveState"></small>
+        </div>
+        <p role="status" id="watchMessage"></p>
+        <p class="small">
+          Export after changes. Browser storage depends on the device and file location. This page never
+          polls websites. An indexed result may be stale. Dates reflect checks, not publication dates. A
+          disappearance alone tells us nothing about a completed sale.
+        </p>
+      </section>
+      <div id="watchList"></div>
+    </section>
+    <footer>
+      Sources ·
+      <a
+        href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/estadistica-de-les-compravendes/compravendes-habitatges-Barcelona/"
+        >Generalitat / Registradors</a
+      >
+      ·
+      <a
+        href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/"
+        >INCASÒL rents</a
+      >
+      ·
+      <a href="https://portaldades.ajuntament.barcelona.cat/es/estad%C3%ADsticas/bhl3ulphi5"
+        >Ajuntament / Idealista</a
+      >
+      ·
+      <a href="https://portaldades.ajuntament.barcelona.cat/estad%C3%ADstiques/3tjkom2yfk"
+        >Municipal cadastre</a
+      >
+      · <a href="https://www.ine.es/">INE</a> ·
+      <a href="https://github.com/martgnz/bcn-geodata">CartoBCN via martgnz</a>
+      <p>
+        Municipal tables and simplified boundaries adapted under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>. Quarterly snapshot through
+        September 2026. Additional inputs from
+        <a href="https://www.idescat.cat/pub/?geo=mun%3A080193&amp;id=ist&amp;lang=es&amp;n=14075"
+          >Idescat IST</a
+        >
+        and Barcelona Dades. Historical housing summaries derived from
+        <a href="https://paezha.github.io/idealista18/">idealista18</a> by Rey-Blanco, Arbues, Lopez and
+        Paez, under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
+      </p>
+    </footer>
+  </main>
+  <script>
+    const data = ATLAS_PAYLOAD;
+    const $ = (id) => document.getElementById(id),
+      { geo, dates, rows, tests } = data;
+    const ids = Object.keys(geo).map(Number),
+      districts = [
+        "All districts",
+        "Ciutat Vella",
+        "Eixample",
+        "Sants-Montjuïc",
+        "Les Corts",
+        "Sarrià-Sant Gervasi",
+        "Gràcia",
+        "Horta-Guinardó",
+        "Nou Barris",
+        "Sant Andreu",
+        "Sant Martí",
+      ];
+    const row = (i, t = period) => rows.data[74 * t + i];
+    const get = (i, k, t = period) => row(i, t)?.[rows.columns.indexOf(k)] ?? null;
+    const num = (n, d = 0) =>
+      n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pct = (n) => (n > 0 ? "+" : "") + num(n, 1) + "%",
+      eur = (n) => "€" + num(n);
+    const layers = {
+      price: ["Sold €/m²", eur, "Trailing 12 months, weighted by sales."],
+      growth: ["Price change", pct, "Year-on-year change in trailing sale prices."],
+      real: ["Real €/m²", eur, "Trailing sale prices expressed in 2025 euros."],
+      realGrowth: [
+        "Real change",
+        pct,
+        "Year-on-year change after adjusting for Spanish consumer inflation.",
+      ],
+      volume: ["Annual sales", num, "Number of second-hand sales registered over four quarters."],
+      turnover: [
+        "Sales per 1,000",
+        (n) => num(n, 1),
+        "Annual sales per 1,000 residential cadastral records in the year shown. Available from 2018.",
+      ],
+      activity: [
+        "Volume change",
+        pct,
+        "Year-on-year change in annual sales. A liquidity proxy, sensitive to small counts.",
+      ],
+      rent: [
+        "Rent €/m²/month",
+        (n) => "€" + num(n, 2),
+        "Four-quarter average of new contract rents through 2026 Q2.",
+      ],
+      gross: [
+        "Gross rent yield",
+        (n) => num(n, 2) + "%",
+        "Annualised contract rent divided by sold €/m². Different homes make up the two samples.",
+      ],
+      gap: [
+        "Peer price gap",
+        pct,
+        "Observed price relative to the leave-one-out peer estimate. Negative means cheaper. Minimum 30 sales.",
+      ],
+      contextGap: [
+        "Adjusted gap",
+        pct,
+        "Observed relative to the expanded peer estimate, from 2024. Minimum 30 sales. Negative values indicate a lower observed price.",
+      ],
+      income: ["Income / person", eur, "Idescat annual average income per person, lagged."],
+      employment: ["Employed", (n) => num(n, 1) + "%", "Idescat employment indicator, lagged."],
+      populationChange: ["Population · 2 years", pct, "Two-year change in January residents."],
+      completions: [
+        "New homes / 1,000",
+        (n) => num(n, 1),
+        "Three years of completed homes per 1,000 residents, for the entire district.",
+      ],
+      builtYear: [
+        "Year built",
+        (n) => String(Math.round(n)),
+        "Median construction year in the 2018 resale sample.",
+      ],
+      metro: ["Metro distance", (n) => num(n) + " m", "Median distance to metro in the 2018 sample."],
+      centre: [
+        "Centre distance",
+        (n) => num(n, 1) + " km",
+        "Median distance to city centre in the 2018 sample.",
+      ],
+      lift: ["With lift", (n) => num(n, 1) + "%", "Lift share among sampled resale homes in 2018."],
+      border: [
+        "Neighbour gap",
+        pct,
+        "Price relative to the median of adjacent neighbourhoods. Minimum 30 sales and two eligible neighbours.",
+      ],
+      ask: [
+        "Asking €/m²",
+        eur,
+        "Annual Idealista asking prices via Barcelona Dades. Grouped areas excluded.",
+      ],
+      spread: [
+        "Ask vs sold",
+        pct,
+        "Average ask relative to same-year registered prices. This cannot measure discounts on matched sales.",
+      ],
+      size: [
+        "Mean size",
+        (n) => num(n, 1) + " m²",
+        "Mean built area of the sold properties over four quarters.",
+      ],
+      quarterPrice: ["Quarter €/m²", eur, "Single-quarter mean. More volatile than a trailing year."],
+      quarterSales: ["Quarter sales", num, "Single-quarter registrations."],
+    };
+    const fmt = (k, n) => (n == null ? "—" : layers[k][1](n)),
+      label = (i) => geo[i]?.name || "Barcelona";
+    const option = (v, s) => new Option(s, v),
+      year = () => +dates[period].slice(0, 4) - (dates[period].endsWith("4") ? 0 : 1);
+    let period = dates.length - 1,
+      selected = 68,
+      layer = "price",
+      order = "price",
+      desc = true,
+      zoom = 1,
+      visible = [];
+    for (const [k, v] of Object.entries(layers)) $("layer").add(option(k, v[0]));
+    for (let t = dates.length - 1; t >= 0; t--) $("period").add(option(t, dates[t].replace("Q", " Q")));
+    for (const i of [...ids].sort((a, b) => label(a).localeCompare(label(b), "ca")))
+      $("area").add(option(i, label(i)));
+    districts.forEach((v, i) => $("zone").add(option(i, v)));
+    $("time").max = dates.length - 1;
+    function trend() {
+      const key = $("basis").value === "real" ? "real" : "price",
+        index = $("basis").value === "index";
+      const lines = [
+        [selected, key, "#007366", label(selected)],
+        [0, key, "#ba592d", "Barcelona"],
+      ];
+      if (index) lines.push([0, "ipv", "#6c6d99", "Catalonia IPV"]);
+      const datesShown = dates.map((_, t) => t).filter((t) => t <= period);
+      const base = datesShown.find((t) => get(selected, key, t) != null);
+      $("chart").innerHTML = "";
+      $("compare").innerHTML = "";
+      if (base == null || base === period) {
+        $("detail").textContent = "Select a later period to compare trends.";
+        return;
+      }
+      const series = lines.map(([i, k]) =>
+        datesShown.slice(base).map((t) => {
+          const n = get(i, k, t);
+          return n == null ? null : index ? (100 * n) / get(i, k, base) : n;
+        }),
+      );
+      const values = series.flat().filter((x) => x != null),
+        lo = Math.min(...values),
+        hi = Math.max(...values);
+      const x = (j) => 54 + (366 * j) / (period - base),
+        y = (n) => 144 - (125 * (n - lo)) / (hi - lo || 1);
+      let s = "";
+      for (let a = 0; a < 4; a++) {
+        const n = lo + ((hi - lo) * a) / 3;
+        s +=
+          '<path stroke="#e0e5e3" d="M54 ' +
+          y(n) +
+          'H420"/><text x="47" y="' +
+          (y(n) + 4) +
+          '" text-anchor="end">' +
+          num(n) +
+          "</text>";
+      }
+      series.forEach((a, i) => {
+        let path = "";
+        a.forEach((v, j) => {
+          if (v != null) path += (a[j - 1] == null ? "M" : "L") + x(j) + "," + y(v);
+        });
+        s += '<path fill="none" stroke="' + lines[i][2] + '" stroke-width="2.7" d="' + path + '"/>';
+        $("compare").innerHTML +=
+          '<span style="color:' +
+          lines[i][2] +
+          '">' +
+          lines[i][3] +
+          " " +
+          (a.at(-1) == null ? "—" : index ? num(a.at(-1), 1) : eur(a.at(-1))) +
+          "</span>";
+      });
+      $("chart").innerHTML =
+        '<g font-size="12" fill="#546564">' +
+        s +
+        '<text x="54" y="167">' +
+        dates[base] +
+        '</text><text x="420" y="167" text-anchor="end">' +
+        dates[period] +
+        "</text></g>";
+      $("detail").textContent =
+        "Trailing years · " +
+        (index
+          ? "Starting at 100 in " + dates[base] + ". Only the regional series adjusts for property mix."
+          : "Local means can move with the mix of properties sold.");
+    }
+    function mapView() {
+      const map = $("map"),
+        box = $("b" + selected).getBBox(),
+        w = 644 / zoom,
+        h = 732 / zoom;
+      const clamp = (n, m) => Math.max(-17, Math.min(m - 17, n));
+      map.setAttribute(
+        "viewBox",
+        [
+          clamp(box.x + box.width / 2 - w / 2, 644 - w),
+          clamp(box.y + box.height / 2 - h / 2, 732 - h),
+          w,
+          h,
+        ].join(" "),
+      );
+    }
+    function drawMap() {
+      const values = ids
+        .map((i) => get(i, layer))
+        .filter((n) => n != null)
+        .sort((a, b) => a - b);
+      const cuts = [0.2, 0.4, 0.6, 0.8].map((q) => values[Math.floor(q * values.length)]);
+      const colors = ["#d0e6df", "#8fcabc", "#45a59b", "#167b7d", "#114556"];
+      const fill = (n) => (n == null ? "#d4d7d4" : colors[cuts.filter((c) => n > c).length]);
+      const hover = (i) => ($("hover").textContent = label(i) + " · " + fmt(layer, get(i, layer)));
+      const m = $("map");
+      m.innerHTML = ids
+        .map(
+          (i) =>
+            '<path id="b' +
+            i +
+            '" fill-rule="evenodd" d="' +
+            geo[i].path +
+            '" fill="' +
+            fill(get(i, layer)) +
+            '"/>',
+        )
+        .join("");
+      for (const i of ids) {
+        const p = $("b" + i);
+        p.onclick = () => choose(i);
+        p.onmouseenter = () => hover(i);
+        p.onmouseleave = () => hover(selected);
+      }
+      m.append($("b" + selected));
+      $("b" + selected).classList.add("chosen");
+      hover(selected);
+      mapView();
+      $("legend").innerHTML =
+        "<b>" +
+        layers[layer][0] +
+        "</b>" +
+        (values.length
+          ? colors
+              .map(
+                (c, i) =>
+                  '<div><i style="background:' +
+                  c +
+                  '"></i>' +
+                  (i < 4 ? "≤ " + fmt(layer, cuts[i]) : "> " + fmt(layer, cuts[3])) +
+                  "</div>",
+              )
+              .join("")
+          : "") +
+        '<div><i style="background:#d4d7d4"></i>No data</div>';
+    }
+    function profile() {
+      let t = period;
+      if (t === dates.length - 1 && !data.accuracy[dates[t]]) t--;
+      const a = data.accuracy[dates[t]],
+        read = (k) => get(selected, k, t);
+      const fact = (title, value) => "<div><small>" + title + "</small><b>" + value + "</b></div>";
+      $("contextTitle").textContent = label(selected) + " · peer comparison · " + dates[t];
+      $("contextGaps").innerHTML =
+        ["price", "gap", "contextGap"].map((k) => fact(layers[k][0], fmt(k, read(k)))).join("") +
+        fact(
+          "Adjusted estimate / m²",
+          read("contextGap") == null ? "—" : eur(read("price") / (1 + read("contextGap") / 100)),
+        );
+      $("validation").textContent = a
+        ? "Holding out each of " +
+          a.areas +
+          " neighbourhoods in turn, the mean absolute percentage error was " +
+          num(a.baseline_mape, 1) +
+          "% for the original model and " +
+          num(a.context_mape, 1) +
+          "% with extra features. This tests same-period area prices only."
+        : "Adjusted comparisons cover 2024 Q1 to 2026 Q2. Both models require rents and at least 30 annual sales.";
+      $("attributes").innerHTML = [
+        "income",
+        "employment",
+        "populationChange",
+        "completions",
+        "builtYear",
+        "metro",
+        "centre",
+        "lift",
+      ]
+        .map((k) => fact(layers[k][0], fmt(k, read(k))))
+        .join("");
+      const y = read("populationYear");
+      $("vintage").textContent =
+        (read("incomeYear") ? "Income and employment " + read("incomeYear") + ". " : "") +
+        "Population to January " +
+        y +
+        ". District completions over " +
+        (y - 3) +
+        "–" +
+        (y - 1) +
+        "." +
+        (read("sample") != null
+          ? " Building and distance measures use " +
+            num(read("sample")) +
+            " homes advertised in 2018. Locations are approximate."
+          : "");
+    }
+    $("mapContext").onclick = () => {
+      $("layer").value = "contextGap";
+      $("layer").onchange({ target: $("layer") });
+      $("explorer").scrollIntoView();
+    };
+    function draw() {
+      profile();
+      $("time").value = $("period").value = period;
+      $("area").value = selected;
+      $("district").textContent = districts[geo[selected].district] + " · " + dates[period];
+      $("name").textContent = label(selected);
+      const annual = ["ask", "spread"].includes(layer);
+      $("focus").textContent =
+        layers[layer][0] + (annual ? " (" + year() + ")" : "") + "  " + fmt(layer, get(selected, layer));
+      if (layer === "price")
+        $("focus").textContent =
+          "Quarter only · " +
+          fmt("quarterPrice", get(selected, "quarterPrice")) +
+          "/m² · " +
+          fmt("quarterSales", get(selected, "quarterSales")) +
+          " sales";
+      const keys = [
+        "price",
+        "growth",
+        "volume",
+        "realGrowth",
+        "turnover",
+        "activity",
+        "gross",
+        "gap",
+        "spread",
+      ];
+      if (period === dates.length - 1) keys.splice(6, 2, "size", "border");
+      $("stats").innerHTML = keys
+        .map(
+          (k) =>
+            "<div><small>" +
+            layers[k][0] +
+            (k === "spread" ? " " + year() : "") +
+            "</small><b>" +
+            fmt(k, get(selected, k)) +
+            "</b></div>",
+        )
+        .join("");
+      $("caption").textContent =
+        (annual ? "Calendar year " + year() + ". " : "") +
+        layers[layer][2] +
+        " " +
+        (get(0, layer) != null ? "Barcelona · " + fmt(layer, get(0, layer)) + ". " : "") +
+        "Shades show relative ranks within this period. Grey means unavailable.";
+      if (get(selected, "volume") < 30 && get(selected, "volume") != null)
+        $("caption").textContent += " Caution — fewer than 30 sales in this area.";
+      if (period === dates.length - 1) {
+        const btn = document.createElement("button");
+        btn.textContent = "Show 2026 Q2 with rents and peer gaps";
+        btn.onclick = () => {
+          period = dates.length - 2;
+          draw();
+        };
+        $("caption").append(" ", btn);
+      }
+      drawMap();
+      trend();
+      table();
+    }
+    const simplify = (s) =>
+      s
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    function columns() {
+      const extras =
+        period === dates.length - 1
+          ? ["border", "size"]
+          : ["gross", "gap", ...(data.accuracy[dates[period]] ? ["contextGap"] : [])];
+      return [
+        ...new Set([
+          "name",
+          layer,
+          "price",
+          "growth",
+          "volume",
+          "activity",
+          "turnover",
+          ...extras,
+          "spread",
+        ]),
+      ];
+    }
+    function table() {
+      if (!columns().includes(order)) {
+        order = layer;
+        desc = true;
+      }
+      const zone = +$("zone").value,
+        term = simplify($("search").value),
+        min = +$("minimum").value;
+      visible = ids.filter(
+        (i) =>
+          (!zone || geo[i].district === zone) &&
+          simplify(label(i)).includes(term) &&
+          (!min || get(i, "volume") >= min),
+      );
+      visible.sort((a, b) => {
+        const x = get(a, order),
+          y = get(b, order),
+          sign = desc ? -1 : 1;
+        if (order === "name") return sign * label(a).localeCompare(label(b), "ca");
+        return x == null || y == null ? (x == null) - (y == null) : sign * (x - y);
+      });
+      $("count").textContent = visible.length + " areas";
+      $("head").innerHTML =
+        "<tr>" +
+        columns()
+          .map(
+            (k) =>
+              '<th><button data-sort="' +
+              k +
+              '">' +
+              (k === "name" ? "Neighbourhood" : layers[k][0]) +
+              (["ask", "spread"].includes(k) ? " " + year() : "") +
+              (order === k ? (desc ? " ↓" : " ↑") : "") +
+              "</button></th>",
+          )
+          .join("") +
+        "</tr>";
+      $("list").innerHTML = visible
+        .map(
+          (i) =>
+            '<tr class="' +
+            (i === selected ? "selected" : "") +
+            '"><td><button data-id="' +
+            i +
+            '">' +
+            label(i) +
+            "</button></td>" +
+            columns()
+              .slice(1)
+              .map((k) => "<td>" + fmt(k, get(i, k)) + "</td>")
+              .join("") +
+            "</tr>",
+        )
+        .join("");
+    }
+    function choose(i) {
+      selected = i;
+      draw();
+    }
+    $("area").onchange = (e) => choose(+e.target.value);
+    $("period").onchange = $("time").oninput = (e) => {
+      period = +e.target.value;
+      draw();
+    };
+    $("layer").onchange = (e) => {
+      layer = order = e.target.value;
+      desc = !["border", "gap", "contextGap"].includes(layer);
+      if (!ids.some((i) => get(i, layer) != null)) {
+        const available = dates.map((_, t) => t).filter((t) => ids.some((i) => get(i, layer, t) != null));
+        if (available.length)
+          period = available.reduce((a, b) => (Math.abs(a - period) < Math.abs(b - period) ? a : b));
+      }
+      draw();
+    };
+    $("basis").onchange = trend;
+    $("search").oninput = $("zone").onchange = $("minimum").oninput = table;
+    $("head").onclick = (e) => {
+      const k = e.target.dataset.sort;
+      if (k) {
+        desc = k === order ? !desc : k !== "name";
+        order = k;
+        table();
+      }
+    };
+    $("list").onclick = (e) => {
+      if (e.target.dataset.id) {
+        choose(+e.target.dataset.id);
+        $("explorer").scrollIntoView();
+      }
+    };
+    $("plus").onclick = () => {
+      zoom = Math.min(5, zoom * 1.6);
+      mapView();
+    };
+    $("minus").onclick = () => {
+      zoom = Math.max(1, zoom / 1.6);
+      mapView();
+    };
+    $("reset").onclick = () => {
+      zoom = 1;
+      mapView();
+    };
+    $("csv").onclick = () => {
+      const body = [
+        ["id", "name", "quarter", "ask_year", ...rows.columns],
+        ...visible.map((i) => [i, '"' + label(i) + '"', dates[period], year(), ...row(i)]),
+      ];
+      const a = document.createElement("a");
+      a.download = "barris-" + dates[period] + ".csv";
+      a.href = URL.createObjectURL(
+        new Blob([body.map((r) => r.join(",")).join("\n")], { type: "text/csv" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    const names = [...new Set(tests.map((t) => t.strategy))];
+    names.slice(2).forEach((n) => $("strategy").add(option(n, n)));
+    $("strategy").value = "High rent yield";
+    function backtests() {
+      const sample = tests.filter((t) => t.years === +$("years").value && t.delay === +$("delay").value);
+      const cost = (id) => Math.min(50, Math.max(0, +$(id).value)) / 100;
+      const gain = (t) => 100 * (((1 + t.gain / 100) * (1 - cost("sell"))) / (1 + cost("buy")) - 1);
+      const group = (n) => sample.filter((t) => t.strategy === n);
+      const city = group("Barcelona"),
+        avg = (a) => a.reduce((s, n) => s + n, 0) / a.length;
+      const header = (keys) =>
+        "<thead><tr>" + keys.map((k) => "<th>" + k + "</th>").join("") + "</tr></thead>";
+      const line = (cells) => "<tr>" + cells.map((c) => "<td>" + c + "</td>").join("") + "</tr>";
+      $("results").textContent =
+        city.length + " overlapping cohorts · Signals from " + city[0].signal + " to " + city.at(-1).signal;
+      $("summary").innerHTML =
+        header(["Rule", "Mean gain", "vs city (pp)", "Worst cohort", "Wins vs city", "Observed / picked"]) +
+        "<tbody>" +
+        names
+          .map((n) => {
+            const set = group(n),
+              a = set.map(gain),
+              diff = a.map((v, j) => v - gain(city[j]));
+            return line([
+              n,
+              pct(avg(a)),
+              num(avg(diff), 1),
+              pct(Math.min(...a)),
+              n === "Barcelona" ? "—" : diff.filter((v) => v > 0).length + " / " + a.length,
+              set.reduce((s, t) => s + t.observed, 0) + " / " + set.reduce((s, t) => s + t.selected, 0),
+            ]);
+          })
+          .join("") +
+        "</tbody>";
+      const set = group($("strategy").value);
+      $("yearsTable").innerHTML =
+        header(["Signal", "Entry year ends", "Exit year ends", "Gain", "City", "Observed / picked"]) +
+        "<tbody>" +
+        set
+          .map((t, j) =>
+            line([
+              '<button data-index="' + j + '">' + t.signal + "</button>",
+              t.entry,
+              t.exit,
+              pct(gain(t)),
+              pct(gain(city[j])),
+              t.observed + " / " + t.selected,
+            ]),
+          )
+          .join("") +
+        "</tbody>";
+      function show(t) {
+        $("chosen").textContent = t.signal + " selection · " + t.ids.map(label).join(" · ");
+      }
+      $("yearsTable").onclick = (e) => {
+        if (e.target.dataset.index != null) show(set[+e.target.dataset.index]);
+      };
+      show(set.at(-1));
+    }
+    for (const k of ["years", "delay", "buy", "sell", "strategy"]) $(k).oninput = backtests;
+    WATCH_SCRIPT;
+    const views = { history: "analysis", explore: "explorer", watch: "tracking" };
+    for (const k of Object.keys(views))
+      $(k).onclick = () => {
+        for (const [tab, pane] of Object.entries(views)) {
+          $(pane).hidden = tab !== k;
+          $(tab).classList.toggle("active", tab === k);
+        }
+        if (k === "history") backtests();
+        if (k === "explore") draw();
+        if (k === "watch" && !$("ad").value) $("barri").value = selected;
+      };
+    draw();
+  </script>
+</html>
