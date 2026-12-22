@@ -2,3 +2,4 @@
 out/
 __pycache__/
 .venv/
+Barcelona-watchlist-*.json

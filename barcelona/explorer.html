@@ -416,6 +416,53 @@
         font-size: 10px;
       }
     }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 15px;
+      margin: 15px 0;
+    }
+    .facts b {
+      display: block;
+      font-size: 19px;
+      color: var(--teal);
+    }
+    #context,
+    .watchCard {
+      margin: 16px 0;
+    }
+    #watchForm label {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #watchForm input,
+    #watchForm select {
+      min-width: 0;
+      width: 100%;
+    }
+    #watchForm {
+      align-items: end;
+    }
+    .watchCard summary {
+      font-weight: 600;
+    }
+    .watchCard li {
+      margin: 8px 0;
+    }
+    .watchCard a {
+      overflow-wrap: anywhere;
+    }
+    #saveState,
+    #watchMessage {
+      color: var(--teal);
+    }
+    @media (max-width: 480px) {
+      nav button {
+        font-size: 13px;
+        padding: 8px 7px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -424,8 +471,8 @@
         <h1>Housing atlas</h1>
       </div>
       <nav>
-        <button id="explore" class="active">Explore 73 barris</button
-        ><button id="history">Backtests</button>
+        <button id="explore" class="active">Explore 73 barris</button><button id="history">Backtests</button
+        ><button id="watch">Watchlist</button>
       </nav>
     </header>
     <section id="explorer">
@@ -476,6 +523,16 @@
         </div>
       </div>
       <p id="caption"></p>
+      <section class="box" id="context">
+        <div class="flex">
+          <h3 id="contextTitle"></h3>
+          <button id="mapContext">Map adjusted gaps</button>
+        </div>
+        <div id="contextGaps" class="facts"></div>
+        <p id="validation"></p>
+        <div class="facts" id="attributes"></div>
+        <p class="small" id="vintage"></p>
+      </section>
       <section class="box" id="tablebox">
         <div class="flex">
           <h3>Compare neighbourhoods</h3>
@@ -520,6 +577,13 @@
           district. Each estimate excludes the area being scored. District coefficients are shrunk towards
           zero. Negative gaps indicate cheaper areas than those peers. A discount may persist. Missing
           condition, amenities, ownership mix and rent regulation can all affect this comparison.
+        </p>
+        <p>
+          The adjusted gap adds income, employment, population change, district completions and four housing
+          and location measures. Small 2018 samples below 30 are suppressed. Annual data are aligned with
+          assumed lags and can include revisions. The adjusted model is descriptive from 2024 and excluded
+          from the return backtests. Validation holds out one neighbourhood at a time in the same quarter.
+          It measures errors in area means. Individual homes can differ substantially.
         </p>
         <p>
           Contract rents end in 2026 Q2. Annual asking prices end in 2025 and use that calendar year's sold
@@ -582,6 +646,63 @@
         </details>
       </div>
     </section>
+    <section id="tracking" hidden>
+      <section class="box">
+        <div class="flex">
+          <h2>Listing history</h2>
+          <button id="exportLog">Export JSON ↓</button>
+        </div>
+        <p>
+          Record the same advert over time, including unchanged prices. Each URL has its own history. Check
+          different adverts for the same flat manually.
+        </p>
+        <form class="controls" id="watchForm">
+          <label style="flex: 1 1 270px"
+            >Listing URL<input type="url" required id="ad" placeholder="https://…"
+          /></label>
+          <label>Neighbourhood<select id="barri"></select></label>
+          <label>Observed on<input type="date" required id="seenOn" /></label>
+          <label
+            >Status<select id="status">
+              <option value="seen">Advertised</option>
+              <option value="indexed">Indexed result</option>
+              <option value="missing">Unavailable</option>
+              <option value="withdrawn">Withdrawal confirmed</option>
+              <option value="sold">Sale confirmed</option>
+            </select></label
+          >
+          <label
+            >Asking price (€)<input
+              id="askPrice"
+              type="number"
+              step="1"
+              min="1"
+              required
+              style="width: 145px"
+          /></label>
+          <label>Area (m²)<input id="sqm" type="number" step="any" min="0.1" style="width: 100px" /></label>
+          <label
+            >Area basis<select id="surface">
+              <option value="unknown">Unspecified</option>
+              <option value="built">Built</option>
+              <option value="usable">Usable</option>
+            </select></label
+          >
+          <button class="active">Save observation</button><button type="reset">Clear form</button>
+        </form>
+        <div class="flex">
+          <label>Merge JSON <input type="file" id="importLog" accept=".json,application/json" /></label
+          ><small id="saveState"></small>
+        </div>
+        <p role="status" id="watchMessage"></p>
+        <p class="small">
+          Export after changes. Browser storage depends on the device and file location. This page never
+          polls websites. An indexed result may be stale. Dates reflect checks, not publication dates. A
+          disappearance alone tells us nothing about a completed sale.
+        </p>
+      </section>
+      <div id="watchList"></div>
+    </section>
     <footer>
       Sources ·
       <a
@@ -606,7 +727,13 @@
       <p>
         Municipal tables and simplified boundaries adapted under
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>. Quarterly snapshot through
-        September 2026.
+        September 2026. Additional inputs from
+        <a href="https://www.idescat.cat/pub/?geo=mun%3A080193&amp;id=ist&amp;lang=es&amp;n=14075"
+          >Idescat IST</a
+        >
+        and Barcelona Dades. Historical housing summaries derived from
+        <a href="https://paezha.github.io/idealista18/">idealista18</a> by Rey-Blanco, Arbues, Lopez and
+        Paez, under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
       </p>
     </footer>
   </main>
@@ -669,6 +796,31 @@
         pct,
         "Observed price relative to the leave-one-out peer estimate. Negative means cheaper. Minimum 30 sales.",
       ],
+      contextGap: [
+        "Adjusted gap",
+        pct,
+        "Observed relative to the expanded peer estimate, from 2024. Minimum 30 sales. Negative values indicate a lower observed price.",
+      ],
+      income: ["Income / person", eur, "Idescat annual average income per person, lagged."],
+      employment: ["Employed", (n) => num(n, 1) + "%", "Idescat employment indicator, lagged."],
+      populationChange: ["Population · 2 years", pct, "Two-year change in January residents."],
+      completions: [
+        "New homes / 1,000",
+        (n) => num(n, 1),
+        "Three years of completed homes per 1,000 residents, for the entire district.",
+      ],
+      builtYear: [
+        "Year built",
+        (n) => String(Math.round(n)),
+        "Median construction year in the 2018 resale sample.",
+      ],
+      metro: ["Metro distance", (n) => num(n) + " m", "Median distance to metro in the 2018 sample."],
+      centre: [
+        "Centre distance",
+        (n) => num(n, 1) + " km",
+        "Median distance to city centre in the 2018 sample.",
+      ],
+      lift: ["With lift", (n) => num(n, 1) + "%", "Lift share among sampled resale homes in 2018."],
       border: [
         "Neighbour gap",
         pct,
@@ -843,7 +995,63 @@
           : "") +
         '<div><i style="background:#d4d7d4"></i>No data</div>';
     }
+    function profile() {
+      let t = period;
+      if (t === dates.length - 1 && !data.accuracy[dates[t]]) t--;
+      const a = data.accuracy[dates[t]],
+        read = (k) => get(selected, k, t);
+      const fact = (title, value) => "<div><small>" + title + "</small><b>" + value + "</b></div>";
+      $("contextTitle").textContent = label(selected) + " · peer comparison · " + dates[t];
+      $("contextGaps").innerHTML =
+        ["price", "gap", "contextGap"].map((k) => fact(layers[k][0], fmt(k, read(k)))).join("") +
+        fact(
+          "Adjusted estimate / m²",
+          read("contextGap") == null ? "—" : eur(read("price") / (1 + read("contextGap") / 100)),
+        );
+      $("validation").textContent = a
+        ? "Holding out each of " +
+          a.areas +
+          " neighbourhoods in turn, the mean absolute percentage error was " +
+          num(a.baseline_mape, 1) +
+          "% for the original model and " +
+          num(a.context_mape, 1) +
+          "% with extra features. This tests same-period area prices only."
+        : "Adjusted comparisons cover 2024 Q1 to 2026 Q2. Both models require rents and at least 30 annual sales.";
+      $("attributes").innerHTML = [
+        "income",
+        "employment",
+        "populationChange",
+        "completions",
+        "builtYear",
+        "metro",
+        "centre",
+        "lift",
+      ]
+        .map((k) => fact(layers[k][0], fmt(k, read(k))))
+        .join("");
+      const y = read("populationYear");
+      $("vintage").textContent =
+        (read("incomeYear") ? "Income and employment " + read("incomeYear") + ". " : "") +
+        "Population to January " +
+        y +
+        ". District completions over " +
+        (y - 3) +
+        "–" +
+        (y - 1) +
+        "." +
+        (read("sample") != null
+          ? " Building and distance measures use " +
+            num(read("sample")) +
+            " homes advertised in 2018. Locations are approximate."
+          : "");
+    }
+    $("mapContext").onclick = () => {
+      $("layer").value = "contextGap";
+      $("layer").onchange({ target: $("layer") });
+      $("explorer").scrollIntoView();
+    };
     function draw() {
+      profile();
       $("time").value = $("period").value = period;
       $("area").value = selected;
       $("district").textContent = districts[geo[selected].district] + " · " + dates[period];
@@ -908,7 +1116,10 @@
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
     function columns() {
-      const extras = period === dates.length - 1 ? ["border", "size"] : ["gross", "gap"];
+      const extras =
+        period === dates.length - 1
+          ? ["border", "size"]
+          : ["gross", "gap", ...(data.accuracy[dates[period]] ? ["contextGap"] : [])];
       return [
         ...new Set([
           "name",
@@ -989,7 +1200,7 @@
     };
     $("layer").onchange = (e) => {
       layer = order = e.target.value;
-      desc = !["border", "gap"].includes(layer);
+      desc = !["border", "gap", "contextGap"].includes(layer);
       if (!ids.some((i) => get(i, layer) != null)) {
         const available = dates.map((_, t) => t).filter((t) => ids.some((i) => get(i, layer, t) != null));
         if (available.length)
@@ -1098,14 +1309,17 @@
       show(set.at(-1));
     }
     for (const k of ["years", "delay", "buy", "sell", "strategy"]) $(k).oninput = backtests;
-    for (const k of ["history", "explore"])
+    WATCH_SCRIPT;
+    const views = { history: "analysis", explore: "explorer", watch: "tracking" };
+    for (const k of Object.keys(views))
       $(k).onclick = () => {
-        $("explorer").hidden = k === "history";
-        $("analysis").hidden = k === "explore";
-        $("history").classList.toggle("active", k === "history");
-        $("explore").classList.toggle("active", k === "explore");
+        for (const [tab, pane] of Object.entries(views)) {
+          $(pane).hidden = tab !== k;
+          $(tab).classList.toggle("active", tab === k);
+        }
         if (k === "history") backtests();
-        else draw();
+        if (k === "explore") draw();
+        if (k === "watch" && !$("ad").value) $("barri").value = selected;
       };
     draw();
   </script>

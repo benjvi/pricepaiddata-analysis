@@ -2,7 +2,7 @@
 
 ## Public snapshot · 22 December 2026
 
-[Exact download URLs and SHA-256 checksums](data/sources.json) cover the inputs processed by [refresh.py](refresh.py). The normal build uses the derived local files. The two municipal tables below are separate static extracts.
+[Exact download URLs and SHA-256 checksums](data/sources.json) cover the inputs processed by [refresh.py](refresh.py). The normal build uses the derived local files. The municipal tables below are separate static extracts.
 
 | Input | Use and limits |
 |---|---|
@@ -14,7 +14,15 @@
 | [Ajuntament de Barcelona / IBI, 3tjkom2yfk](https://portaldades.ajuntament.barcelona.cat/estad%C3%ADstiques/3tjkom2yfk) | Residential cadastral charges in stock.csv. Annual snapshots run from 2018 to 2026, January through 2022 and February or March thereafter. Excludes non-residential uses. A tax entry is a proxy for one dwelling. Use published totals rather than summing areas. |
 | [CartoBCN via martgnz](https://github.com/martgnz/bcn-geodata) | Ajuntament de Barcelona boundaries, March 2020, CC BY. Projected and simplified to SVG with adjacency computed on source polygons. Fixed across history. |
 
-Municipal tables are adapted from Barcelona Dades under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To refresh, export the two visible statistical tables or use the portal's export API with your own client ID. Keep Barcelona and neighbourhood rows, discard district totals, select Habitatge for stock, remove thousands separators, leave dashes empty and join by official barri code. Preserve area names and grouped footnotes. Check Sant Andreu and les Corts carefully because they also name districts. For 2026 the stock table's city total is 707,269, six above the sum of the 73 published rows. No client secrets are required to run the atlas.
+Municipal tables are adapted from Barcelona Dades under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To refresh, export the relevant statistical tables or use the portal's export API with your own client ID. Keep Barcelona and neighbourhood rows, discard district totals, select Habitatge for stock, remove thousands separators, leave dashes empty and join by official barri code. Preserve area names and grouped footnotes. Check Sant Andreu and les Corts carefully because they also name districts. For 2026 the stock table's city total is 707,269, six above the sum of the 73 published rows. No client secrets are required to run the atlas.
+
+## Additional neighbourhood data
+
+- [Idescat territorial socioeconomic indicators](https://www.idescat.cat/pub/?geo=mun%3A080193&id=ist&lang=es&n=14075). Annual average income per person and employed population indicator, 2015–24, in `income.csv`. The current release includes revisions. The municipal total is ID 0.
+- [Ajuntament de Barcelona, population register](https://portaldades.ajuntament.barcelona.cat/ca/estad%C3%ADstiques/yzlntdm2fs). Extract January observations for each year 2012–26, keeping all 73 barris and city total in `population.csv`. Verify that neighbourhoods sum to the published total each year. [Completed homes](https://portaldades.ajuntament.barcelona.cat/ca/estad%C3%ADstiques/u0lcu3w4jw) in `completions.csv` use the ten district rows and full years 2010–25. Do not assign units to individual neighbourhoods. Both tables adapted under CC BY 4.0.
+- [idealista18](https://paezha.github.io/idealista18/) by David Rey-Blanco, Pelayo Arbues, Fernando Lopez and Antonio Paez ([paper](https://doi.org/10.1177/23998083241242844)). The derived database `data/built2018.csv` is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Use the 2018 Barcelona sale file, keep second-hand adverts, match approximate coordinates to 2020 boundaries, collapse by asset, exclude ambiguous locations, then aggregate by barri. These are sampled homes and distances in 2018. The 61,486 source rows represent 46,729 asset IDs. No ID spans more than one quarter in this file. It cannot provide quarterly relisting histories or repeat sales.
+
+Run `python -m pip install rdata==1.1.0 shapely==2.2.0` and `python context_data.py` to recreate income and historical property summaries. The script reuses cached files and verifies the pinned housing and map downloads. Remove `.cache/ist.json` to fetch revisions. Population and completions are static municipal extracts. No commercial API key is needed for any part of the default build.
 
 ## Reuse first
 
@@ -32,9 +40,22 @@ Municipal tables are adapted from Barcelona Dades under [CC BY 4.0](https://crea
 | [Notariado](https://www.penotariado.com/inmobiliario/home) and [Catastro](https://www.catastro.hacienda.gob.es/ayuda/ayuda_descarga_CAT.htm) | Validate local price levels on comparable polygons manually. Enrich buildings with physical attributes when the address match is reliable. Aggregated notarial statistics do not identify a unit's prior sale. |
 | Permitted collection | Prefer open downloads, licensed feeds and agency pages permitting extraction. [Idealista's conditions](https://www.idealista.com/ayuda/articulos/terminos-y-condiciones-generales-de-idealista/) require express written permission for scraping. Check each site's terms, robots instructions and permitted retention before collecting. Avoid login walls, bypasses, personal contact data and republication. |
 
+### Prices and access checked on 22 December 2026
+
+| Route | Included access | Cost and caveats |
+|---|---|---|
+| [Idealista saved searches](https://www.idealista.com/ayuda/articulos/como-recibir-alertas-de-busquedas-en-tu-email/) and [online valuations](https://www.idealista.com/valoracion-de-inmuebles/) | Unlimited free search alerts, daily or immediate, including new ads and reductions. Free online estimates. | No published API entitlement with consumer access. The [Search API](https://developers.idealista.com/access-request) requires an application. I could not verify a tariff, guaranteed free quota or trial duration for it or idealista/data. |
+| [Notariado](https://www.penotariado.com/inmobiliario/home) and [Catastro](https://www.catastro.hacienda.gob.es/ayuda/ayuda_descarga_CAT.htm) | Free statistical queries on anonymised transactions and free non-protected cadastral extracts respectively. | Useful for checking an area and building characteristics. They do not give a linked list of adverts and closing prices. |
+| [FlatDetective](https://www.flatdetective.com/) | Free basic facts, first recorded month and year for the URL and count of events. No numeric free quota verified. | Advertised €12 per full report or €19/month for up to 100 queries, including price changes and possible relistings. Check the URL has history before paying. No bulk reuse or API rights assumed. |
+| [CASAFARI API and MCP](https://developers.casafari.com/pricing) | Professional use only. One-off 1,000 tokens with no card or expiry while open. Ten distinct places per day. About 20 REST searches of up to 25 homes each, 200 MCP searches of up to ten each, or 40 estimates. A REST alert feed costs 25 tokens plus one per delivery. These alternatives spend the same balance. | €20 minimum top-up for 500 tokens without a subscription. Agent €49/month or €468/year for 1,500 tokens/month. Prices exclude VAT. The free allocation excludes individual registered closing comparables. Spanish coverage of those records is unverified even on paid plans. |
+
+[CASAFARI developer terms](https://developers.casafari.com/legal/platform-terms), clauses 3, 7, 11 and 12, limit access to professional activity, prohibit database replication and restrict training and reuse. Normal results have a retention window of account life plus 30 days, subject to exceptions and shorter personal-data rules. Do not connect this private consumer watchlist to that service. The quoted prices concern developer access only.
+
+For a personal pilot, use saved searches to spot reductions, record an unchanged check weekly on the same sample, and use the free report preview to see whether older history exists. A month of full reports costs less than two single unlocks if both URLs have useful records. Check a small group of listings against Notariado aggregates and existing valuations before paying for scale.
+
 ### Pilot design
 
-Compare the same sample of used flats around Poblenou, Provençals and Diagonal Mar across sources. Request several months of retrospective events plus a forward trial. Require coverage of both disappeared and active ads, machine-readable exports, history depth, rights to store derived metrics, cost including minimum subscription and an explanation of how IDs survive relisting. No subscriptions, vendor contact or listing collection are included here.
+Compare the same sample of used flats around Poblenou, Provençals and Diagonal Mar across sources. Request several months of retrospective events plus a forward trial. Require coverage of both disappeared and active ads, machine-readable exports, history depth, rights to store derived metrics, cost including minimum subscription and an explanation of how IDs survive relisting. The repository includes no private observations, active subscriptions or automated collection.
 
 Store append-only observations keyed by source, listing ID and observed time. Keep provider event time separate, plus asking euros, built and usable areas, feature set, location precision, listing status, first and last observation, source rights and expiry. Track source outage windows. A missing scrape is not a withdrawal. Link advertisements to probable dwelling and marketing episode IDs with confidence scores. Keep uncertain matches separate.
 

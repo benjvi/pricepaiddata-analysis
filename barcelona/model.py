@@ -36,7 +36,7 @@ def annual(name):
     return df.drop(columns="name").T.rename(index=int)
 
 
-def peer_gaps(group):
+def peer_gaps(group, extra=None):
     """Leave-one-out predictions from other areas with regularised district effects."""
     g = group[(group.id != 0) & (group.volume >= MIN_SALES)].dropna(
         subset=["price", "rent", "size"]
@@ -49,6 +49,9 @@ def peer_gaps(group):
     y = np.log(g.price.to_numpy())
     # Only district coefficients are penalised. PRESS gives exact leave-one-out residuals.
     penalty = np.diag([0, 0, 0] + [4] * 10)
+    if extra is not None:
+        x = np.column_stack((x, extra))
+        penalty = np.diag([0, 0, 0] + [4] * 10 + [10] * extra.shape[1])
     hat = x @ np.linalg.solve(x.T @ x + penalty, x.T)
     residual = (y - hat @ y) / (1 - hat.diagonal())
     return pd.Series(100 * np.expm1(residual), index=g.index)

@@ -1,6 +1,6 @@
 # Barcelona housing atlas
 
-Explore second-hand housing in all 73 Barcelona neighbourhoods. The original Haskell repeat-sales experiment remains independent in the parent directory. This implementation uses published data and runs locally, including offline once dependencies are installed. See [Evidence and next sources](SOURCES.md) for existing valuation models and the proposed listing pipeline.
+Explore second-hand housing in all 73 Barcelona neighbourhoods. The original Haskell repeat-sales experiment remains independent in the parent directory. This implementation uses published data and runs locally, including offline once dependencies are installed. See [Evidence and next sources](SOURCES.md) for existing valuation models and listing data options.
 
 ## Run
 
@@ -24,6 +24,36 @@ Open `out/Barcelona-housing.html` in a browser. All chart data and boundaries ar
 3. **Value.** Choose 2026 Q2 for the latest common rent and sales window. Sort by peer gap or neighbour gap. Check sales volume, average size, yield, turnover and historical stability. Search and filter by district or minimum sales, then export the visible rows. Map colours are within-period quintiles. Use the actual numbers to compare over time.
 
 For example, over the year ending 2026 Q2, Diagonal Mar averaged about €6,452/m². It was 12% below the peer estimate yet 25% above the median of adjacent areas. Different waterfront exposure, unit types and rental markets can all matter. Such a disagreement calls for inspection of comparable flats before treating an area as cheap.
+
+## Expanded comparison
+
+Select **Adjusted gap** or use **Map adjusted gaps**. The peer panel uses 2026 Q2 when viewing the final sales quarter because Q3 rents are unavailable. The map and sales panel retain their selected period. Each model excludes the target barri's price. They are fitted separately on all areas eligible for that model. Compare their errors only on the intersection.
+
+The extra inputs are income per person, employment, two-year population growth, three years of district completions per 1,000 residents, median construction year, lift share and median distances to the metro and city centre. [context.py](context.py) fixes the scale of each extra input and applies a ridge penalty of 10 to those coefficients. The other coefficients retain the original penalty. The older advert sample is a proxy for the built environment. Small samples below 30 are suppressed. Annual observations roll forward at Q2. For year Y after this rollover use January Y residents, Y−2 income and employment and completions in Y−3 to Y−1. For Q1 use the preceding Y. These are assumptions about availability. The files include revisions.
+
+The new series starts in 2024 as a descriptive experiment. Keep it outside the investment backtests until point-in-time versions are available. See `out/comparison.csv` for quarterly mean absolute percentage errors, with actual sale €/m² as denominator. The added features reduced error in each of ten overlapping windows. In 2026 Q2, the original and expanded models scored 7.80% and 6.08% on the same 63 areas. This measures how well we can reconstruct a missing neighbourhood mean using contemporaneous data. Future gains and individual sale prices remain untested.
+
+| Year to 2026 Q2 | Sales | Original gap | Adjusted gap |
+|---|---:|---:|---:|
+| el Poblenou | 312 | +11.4% | +13.5% |
+| Diagonal Mar i el Front Marítim del Poblenou | 141 | −12.0% | −2.6% |
+| la Vila Olímpica del Poblenou | 66 | −12.8% | −14.6% |
+
+## Private watchlist
+
+Open **Watchlist** and paste a public URL whose path identifies the advert. Queries, fragments and trailing slashes are removed. A second check on the same date must match the first or be corrected manually. **Record another check** prefills the last price. Confirm unchanged prices as well as cuts. Use **Unavailable** when an advert disappears. Reserve **Sale confirmed** for independent evidence. Each URL is separate, including duplicates across agents. A reappearance counts the return of a priced observation after a non-priced one at the same URL.
+
+The elapsed time is between the first and last observed asks. A first cut occurred by the date it was seen. Neither true marketing duration nor a closing discount is established. The comparison against the latest trailing-year registered €/m² requires a built area and 30 local sales. Floor, refurbishment, tenure and terraces can materially change the interpretation.
+
+**Export JSON** after changes and use **Merge JSON** to move between browsers. The file is unencrypted. Browser storage for local files can be disabled or cleared. Use one tab at a time. No background collection is enabled. Keep private exports outside the repository. To embed an existing export in a private copy, run `python build.py --watchlist /path/to/observations.json`. Saved browser state for the same path takes priority over embedded rows. Use Merge to add rows to that state.
+
+A permitted external feed can supply a JSON array with this format.
+
+```json
+[{"url":"https://example.com/flats/123","id":68,"date":"2026-09-10","status":"seen","price":400000,"area":75,"basis":"built"}]
+```
+
+Use official neighbourhood IDs 1–73, Madrid dates, basis `built`, `usable` or `unknown`, and area in m² or null. Use positive whole euros for `seen` and `indexed`. Use null price for `missing`, `withdrawn` and `sold`. A conflicting import is rejected as a whole. Run the optional browser checks with `python -m pip install playwright`, `python -m playwright install chromium` and `python check_watchlist.py`.
 
 ## Definitions
 
@@ -57,6 +87,6 @@ The seven three-year cohorts and five five-year cohorts overlap. The same neighb
 
 ## Refresh
 
-The checked-in snapshot avoids live calls at build time. Run `python refresh.py` to recreate the quarterly panel, geometry and source checksums. The downloader reuses files in `.cache/`. Move aside the cached files for changed sources before refreshing. Review the diff against the previous snapshot, especially when publishers revise workbooks. The two annual municipal extracts are maintained separately as described in [SOURCES.md](SOURCES.md).
+The checked-in snapshot avoids live calls at build time. Run `python refresh.py` to recreate the quarterly panel, geometry and source checksums. The downloader reuses files in `.cache/`. Move aside the cached files for changed sources before refreshing. Review the diff against the previous snapshot, especially when publishers revise workbooks. The municipal extracts are maintained separately as described in [SOURCES.md](SOURCES.md).
 
 For another quarter, advance `END` in `refresh.py`, check the workbook layouts, update coverage labels and controls in `explorer.html`, and update snapshot-specific tests and documentation. Run the tests and rebuild. Keep raw or licensed listing records outside this public repository.
