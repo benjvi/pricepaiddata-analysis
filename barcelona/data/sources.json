@@ -1,0 +1,74 @@
+{
+  "inecpi": {
+    "sha256": "6b0b129cf0f03177a7e8a49fd9bd06463ac73e8699cb37e7a571d9adf62c1ae6",
+    "url": "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290751?date=20130101:20261231"
+  },
+  "ipv": {
+    "sha256": "c56d419bb8e76cad4c72fd7d4a2e5265a505dd72f053b6cabe6a3c5e1354b664",
+    "url": "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPV1387?date=20130101:20261231"
+  },
+  "map.json": {
+    "sha256": "31a365a5f6064b16c4828c864eceac8d672cb4df2cbf923d7f1849b11235c254",
+    "url": "https://raw.githubusercontent.com/martgnz/bcn-geodata/master/barris/barris.geojson"
+  },
+  "sales2013.xls": {
+    "sha256": "5b447cfb6065d7d77783591dac12672d2c376f49e7b21e67d84eb14fc2a23223",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2013/BCN_usat_trimestral_2013.xls"
+  },
+  "sales2014.xls": {
+    "sha256": "e712e52e4de303f9ae3a602f34c0068d54d8d57fba0100537d0fc6416c198054",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2014/BCN_usat_trimestral_2014.xls"
+  },
+  "sales2015.xls": {
+    "sha256": "7f45cb57cb9888ebddec44c056c478673ef1dfbb0f0efc01d58b9ed03f42927f",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2015/BCN_usat_trimestral_2015.xls"
+  },
+  "sales2016.xls": {
+    "sha256": "6455897e748eaff0c37a35fd6b49e660c812eac4116d685822045925ba41b2a6",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2016/BCN_usat_trimestral_2016.xls"
+  },
+  "sales2017.xls": {
+    "sha256": "39fcb71eb78bf09033e23cdf553e5fd77157858de3ad7a16de6b21b2eb9222df",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2017/BCN_usat_trimestral_2017.xls"
+  },
+  "sales2018.xlsx": {
+    "sha256": "2f4a09c71465958fe1b598173ad928baf9a0e5e15e6816d3351e95e1620ba6bc",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2018/BCN_usat_trimestral_2018.xlsx"
+  },
+  "sales2019.xlsx": {
+    "sha256": "d6d1ccf7c072554f409aae7216cce412789912506064b1496d6bd3e7ffef6051",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2019/BCN_usat_trimestral_2019.xlsx"
+  },
+  "sales2020.xls": {
+    "sha256": "58d30e08a246694980138a4cdc0f181a4eace40582173d1757d5d1a5c376efe3",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2020/BCN_usat_trimestral_2020.xls"
+  },
+  "sales2021.xlsx": {
+    "sha256": "cd67c2570d19236dc5bc6b69ca1fb054300253511cf8a9b22c93f0b53aed64d7",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2021/BCN_usat_trimestral_2021.xlsx"
+  },
+  "sales2022.xlsx": {
+    "sha256": "9b6fa63f405a554a4f525682d8d4686b519f5f4e0b85b451c0769e20ec7e3bb8",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2022/BCN_usat_trimestral_2022.xlsx"
+  },
+  "sales2023.xlsx": {
+    "sha256": "7a21c5c5e60487091dd8a3212f55bc747f8e0a6d81a0c43ff100c02920e527bf",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2023/BCN_usat_trimestral_2023.xlsx"
+  },
+  "sales2024.xlsx": {
+    "sha256": "7b49a63006ac35c39271b5be9d52ff2e1e7053e1e2add6026acb3392b704587e",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2024/BCN_usat_trimestral_2024.xlsx"
+  },
+  "sales2025.xlsx": {
+    "sha256": "387a5938fe27e887c4ea9cb0dbd00beed648d39c79287113ae4d5e88d6ff6a7e",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2025/Trimestrals_Barcelona_2025.xlsx"
+  },
+  "sales2026.xlsx": {
+    "sha256": "43b3a930d4181df6ac0fc3a8aa24648c8d78e673d763751c405a1dda03bf30b4",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/02_Compravenda_i_preu_de_venda/02_Compravendes_d_habitatges_registrades_i_el_preu_de_venda/2026/Trimestrals_Barcelona_2026.xlsx"
+  },
+  "trimestral_bcn_lloguer_m2.xlsx": {
+    "sha256": "21b80c74fa7a3ff830e7e397fa35dcd88c70cc12d8cd760d82ad7a2449bcdae8",
+    "url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/03_Mercat_de_lloguer/03_Lloguers_Barcelona_per_districtes_i_barris/trimestral_bcn_lloguer_m2.xlsx"
+  }
+}
