@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from context import comparison, enrich
+from listings import observations
 from model import BASE, GEO, analyse, backtest, load
 
 
@@ -30,7 +31,7 @@ def build(target, watchlist=None):
         "accuracy": json.loads(
             report.rename(index=str).to_json(orient="index", double_precision=3)
         ),
-        "seed": json.loads(watchlist.read_text()) if watchlist else [],
+        "seed": json.loads(watchlist.read_text()) if watchlist else observations(),
         "dates": panel.quarter.unique().tolist(),
         "tests": json.loads(results.to_json(orient="records", double_precision=3)),
         "rows": json.loads(
@@ -55,6 +56,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--watchlist",
         type=Path,
-        help="Private JSON observations to embed in this local build",
+        help="Use a private JSON export in place of the public samples",
     )
     build(BASE / "out", parser.parse_args().watchlist)

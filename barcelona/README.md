@@ -39,7 +39,13 @@ The new series starts in 2024 as a descriptive experiment. Keep it outside the i
 | Diagonal Mar i el Front Marítim del Poblenou | 141 | −12.0% | −2.6% |
 | la Vila Olímpica del Poblenou | 66 | −12.8% | −14.6% |
 
-## Private watchlist
+## Watchlist and public sample data
+
+A fresh build loads [three el Poblenou adverts](data/listings/properties.csv) and their [22 December 2026 asking prices](data/listings/observations/2026-12-22.csv). Each was observed once in indexed results. The date records our check. Availability and exact neighbourhood boundaries are unverified. Only the two adverts with an explicit built area are compared with local registered prices.
+
+For a new public advert, add one stable listing ID and its source URL to `data/listings/properties.csv`. For each check, append the ID, status and asking euros to `data/listings/observations/YYYY-MM-DD.csv` using the existing header. Leave the price empty for unavailable, withdrawn or sold listings. Keep earlier snapshots intact. Rebuild with `python build.py`. The optional [matches table](data/listings/matches.csv) records evidence linking different adverts for one dwelling. It starts empty and has no effect on the calculations.
+
+Edits in the browser stay local. Review public observations before adding them to the CSVs. The `--watchlist` option replaces the sample data for a private build.
 
 Open **Watchlist** and paste a public URL whose path identifies the advert. Queries, fragments and trailing slashes are removed. A second check on the same date must match the first or be corrected manually. **Record another check** prefills the last price. Confirm unchanged prices as well as cuts. Use **Unavailable** when an advert disappears. Reserve **Sale confirmed** for independent evidence. Each URL is separate, including duplicates across agents. A reappearance counts the return of a priced observation after a non-priced one at the same URL.
 

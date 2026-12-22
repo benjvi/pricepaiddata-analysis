@@ -56,7 +56,7 @@ class ContextTests(unittest.TestCase):
         self.assertAlmostEqual(checks.loc["2026Q2", "context_mape"], 6.084, 3)
         self.assertAlmostEqual(checks.loc["2026Q2", "baseline_mape"], 7.796, 3)
 
-    def test_escaped_seed_and_private_default(self):
+    def test_escaped_private_override_and_public_default(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             seed = root / "seed.json"
@@ -64,6 +64,8 @@ class ContextTests(unittest.TestCase):
             page = root / "Barcelona-housing.html"
             build(root, seed)
             self.assertNotIn("<script>privateMarker", page.read_text())
+            self.assertNotIn("kyero.com/en/property/21408626", page.read_text())
             self.assertNotIn("WATCH_SCRIPT", page.read_text())
             build(root)
             self.assertNotIn("privateMarker", page.read_text())
+            self.assertIn("kyero.com/en/property/21408626", page.read_text())

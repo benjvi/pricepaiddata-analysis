@@ -20,7 +20,10 @@ def check(page, url):
         and page.input_value("#period") == "50"
     )
     page.click("#watch")
-    assert page.locator(".watchCard").count() == 0
+    samples = page.locator(".watchCard").count()
+    assert samples >= 3
+    for ask in ("€395,000", "€445,000", "€485,000"):
+        assert ask in page.locator("#watchList").text_content()
     assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
 
     def add(date, price=400000, status="seen"):
@@ -42,7 +45,7 @@ def check(page, url):
     add("2025-11-08", None, "missing")
     page.reload()
     page.click("#watch")
-    card = page.locator(".watchCard")
+    card = page.locator(".watchCard").filter(has_text="example.com")
     for fragment in ("7 days", "-5.0%", "Day 7", "Reappearances", "Ask per built m²"):
         assert fragment in card.inner_text()
     card.locator("button").last.click()
@@ -50,7 +53,8 @@ def check(page, url):
     with page.expect_download() as d:
         page.click("#exportLog")
     records = json.loads(Path(d.value.path()).read_text())
-    assert len(records) == 3 and records[0]["url"] == "https://example.com/property/123"
+    assert sum(r["url"] == "https://example.com/property/123" for r in records) == 3
+    assert len({r["url"] for r in records}) == samples + 1
 
     def upload(rows):
         page.set_input_files(
